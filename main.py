@@ -45,7 +45,7 @@ def make_progress_cb(chat_id: int, msg_id: int, total_steps: int):
             bot.edit_message_text(
                 chat_id=chat_id,
                 message_id=msg_id,
-                text=f"Генерирую… {pct}%"
+                text=f"Drawing… {pct}%"
             )
         except Exception:
             pass
@@ -83,7 +83,7 @@ def generate_image(msg: telebot.types.Message) -> None:
         bot.edit_message_text(
             chat_id=sent.chat.id,
             message_id=sent.message_id,
-            text=f"Ошибка генерации: {e}"
+            text=f"Generation error: {e}"
         )
         return
 
@@ -92,8 +92,8 @@ def generate_image(msg: telebot.types.Message) -> None:
     image.save(bio, format="PNG")
     bio.seek(0)
     elapsed = time.time() - t0
-    caption = f"✅ Готово за {elapsed:.1f} с\nPrompt: {prompt[:200]}"
-    bot.edit_message_text(chat_id=sent.chat.id, message_id=sent.message_id, text="Отправляю результат…")
+    caption = f"✅ Done in {elapsed:.1f} s\nPrompt: {prompt[:200]}"
+    bot.edit_message_text(chat_id=sent.chat.id, message_id=sent.message_id, text="Sending image…")
     bot.send_photo(chat_id=msg.chat.id, photo=bio, caption=caption)
 
 
