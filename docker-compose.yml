@@ -1,0 +1,10 @@
+services:
+  stable-image:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: stable-image
+    container_name: stable-image
+    restart: always
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN?:err}

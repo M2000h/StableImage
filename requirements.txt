@@ -1,0 +1,8 @@
+onnxruntime
+diffusers
+transformers
+accelerate
+pillow
+safetensors
+pyTelegramBotAPI
+environs
