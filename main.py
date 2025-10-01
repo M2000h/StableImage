@@ -23,12 +23,18 @@ EDIT_EVERY_SEC = 1.5
 EDIT_EVERY_STEPS = 2
 
 
-def make_progress_cb(chat_id, msg_id, total_steps):
+def make_progress_cb(chat_id: int, msg_id: int, total_steps: int):
     """
-    Возвращает callback(step, timestep, latents), который будет обновлять сообщение прогресса.
+    ProgressBar callback wrapper.
+    Args:
+        chat_id: Telegram chat ID.
+        msg_id: Telegram message ID.
+        total_steps: Total generation steps.
+
+    Returns:
+        Callback function.
     """
-    import time
-    def _cb(step: int, timestep: int, latents):
+    def _cb(step: int, timestep: int, latents) -> None:
         global LAST_EDIT_TS
         now = time.time()
         if (now - LAST_EDIT_TS) < EDIT_EVERY_SEC and (step % EDIT_EVERY_STEPS) != 0:
@@ -47,19 +53,18 @@ def make_progress_cb(chat_id, msg_id, total_steps):
     return _cb
 
 @bot.message_handler(commands=["start", "help"])
-def cmd_start(msg):
+def cmd_start(msg: telebot.types.Message) -> None:
     bot.reply_to(msg, "Hi! Send me a prompt to generate an image.")
 
 
 @bot.message_handler(content_types=["text"])
-def generate_image(msg):
+def generate_image(msg: telebot.types.Message) -> None:
     prompt = msg.text.strip()
     if not prompt:
-        bot.reply_to(msg, "Дай, пожалуйста, непустой текстовый промпт 🙂")
+        bot.reply_to(msg, "Give please text prompt 🙂")
         return
 
-    # Сообщим пользователю, что начали
-    sent = bot.reply_to(msg, "Генерирую… это может занять немного времени ⏳")
+    sent = bot.reply_to(msg, "Generating image, it can take a while... ⏳")
 
     t0 = time.time()
     try:
@@ -86,15 +91,9 @@ def generate_image(msg):
     bio.name = "result.png"
     image.save(bio, format="PNG")
     bio.seek(0)
-
     elapsed = time.time() - t0
     caption = f"✅ Готово за {elapsed:.1f} с\nPrompt: {prompt[:200]}"
-
-    try:
-        bot.edit_message_text(chat_id=sent.chat.id, message_id=sent.message_id, text="Отправляю результат…")
-    except Exception:
-        pass
-
+    bot.edit_message_text(chat_id=sent.chat.id, message_id=sent.message_id, text="Отправляю результат…")
     bot.send_photo(chat_id=msg.chat.id, photo=bio, caption=caption)
 
 
